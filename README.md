@@ -48,7 +48,7 @@ Requer Python 3.10+, uma chave da Groq e, para EPS, o Ghostscript (`gs`).
 
 ```
 git clone https://github.com/lucasdbf/Automacao-Diagramacao-Rotulos.git automacao-diagramacao-rotulo
-git clone <url-deste-repositorio> mcp-rotulos
+git clone https://github.com/lucasdbf/mcp-diagramacao-rotulos.git mcp-rotulos
 cd mcp-rotulos
 ```
 
