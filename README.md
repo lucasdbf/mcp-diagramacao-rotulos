@@ -1,8 +1,46 @@
 # Rótulos MCP
 
-Chat com IA (Groq, `openai/gpt-oss-120b`) que gera diagramações e orçamentos de rótulos usando o serviço `../automacao-diagramacao-rotulo`, via servidor MCP.
+Um chat em que a pessoa pede, em português, "diagrame o rótulo X com 2 mm entre as unidades" e recebe o PDF pronto para a gráfica, com contorno de corte. Quem faz o trabalho é uma IA (Groq, `openai/gpt-oss-120b`) que usa um **servidor MCP** para chamar um serviço de imposição de rótulos que já existia.
+
+Projeto pessoal para estudar e demonstrar o **Model Context Protocol** em um caso real, não em um exemplo de tutorial.
+
+## O que o projeto mostra
+
+- **Servidor e cliente MCP completos** (Python SDK, `FastMCP`, transporte STDIO), com seis tools que expõem um serviço de produção gráfica à IA.
+- **Roots aplicados de verdade:** o cliente declara as pastas autorizadas, o servidor as consulta a cada chamada e recusa qualquer arquivo fora delas. O SDK não faz essa checagem, então ela é implementada em `caminho_permitido` e passa por toda tool que toca em arquivo. Caminhos com `..` e links simbólicos são resolvidos antes da comparação.
+- **Laço de tool-calling com streaming:** o backend conversa com a Groq (API compatível com OpenAI), executa as tools no MCP e transmite cada passo ao navegador em NDJSON. A interface mostra o cartão de cada chamada, com spinner, argumentos e resultado, enquanto ela acontece.
+- **Integração com código existente sem reescrevê-lo:** o servidor importa o motor de imposição (PyMuPDF, OpenCV, Shapely) e repete as validações que antes só existiam na camada web.
+- **Interface sem framework:** HTML, CSS e JS puros, com upload de PDF/EPS pelo chat e botão de download do resultado.
+
+## Como funciona
+
+```
+Navegador ──NDJSON──▶ chat.py ──▶ Groq (gpt-oss-120b)
+                         │
+                         ▼
+                  mcp_client.py ──STDIO──▶ mcp_server.py ──▶ imposicao.py / orcamento.py
+                  (informa os roots)       (confere os roots)   (serviço de diagramação)
+```
+
+| Arquivo | Papel |
+|---|---|
+| `mcp_server.py` | Tools: `listar_roots`, `listar_arquivos`, `medir_rotulo`, `gerar_diagramacao`, `listar_papeis`, `orcar` |
+| `mcp_client.py` | Sobe o servidor e responde `list_roots` com as pastas autorizadas |
+| `chat.py` | Laço de tool-calling, streaming, upload e download |
+| `web/` | Interface do chat |
+
+O serviço de diagramação fica em `../automacao-diagramacao-rotulo` e não foi alterado.
+
+## Decisões de projeto
+
+- **Roots em vez de caminhos completos:** o usuário cita só o nome do arquivo e o modelo o encontra com `listar_arquivos`. Ao mesmo tempo, o modelo não consegue ler nem gravar fora das pastas liberadas.
+- **Importar o serviço em vez de chamá-lo por HTTP:** o MCP funciona sem o servidor web do serviço no ar, com menos peças para subir.
+- **Trabalho pesado fora do laço de eventos:** a geração roda em `asyncio.to_thread`, então o chat não trava durante a renderização.
+- **Simplicidade deliberada:** só o que os materiais de MCP estudados ensinam, sem camadas extras.
 
 ## Rodar
+
+Requer Python 3.10+, uma chave da Groq e, para EPS, o Ghostscript (`gs`).
 
 ```
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -10,12 +48,10 @@ cp .env.example .env        # preencha GROQ_API_KEY
 .venv/bin/python chat.py    # http://127.0.0.1:8100
 ```
 
-Envie o rótulo (PDF/EPS) pelo clipe do chat (ele vai para a primeira pasta de `ROOTS`) ou coloque-o em `arquivos/`, e peça, por exemplo: "diagrame o teste.pdf com gutter 2 mm". O PDF gerado sai na mesma pasta, com botão de download no chat. Para outras pastas, defina `ROOTS` no `.env`.
+Envie o rótulo (PDF/EPS) pelo clipe do chat e peça, por exemplo: "diagrame o rótulo com offset de 2 mm". Para usar outras pastas, defina `ROOTS` no `.env`.
 
-## Como funciona
+## Limites conhecidos
 
-- `mcp_server.py` — servidor MCP (STDIO) com as tools `listar_roots`, `listar_arquivos`, `medir_rotulo`, `gerar_diagramacao`, `listar_papeis`, `orcar`.
-- `mcp_client.py` — cliente que sobe o servidor e informa os **roots**.
-- `chat.py` + `web/` — chat web; faz o laço de tool-calling entre Groq e o MCP e transmite os eventos ao navegador.
-
-**Roots:** o cliente declara as pastas autorizadas; o servidor as consulta (`list_roots`) a cada chamada e recusa qualquer arquivo fora delas (`caminho_permitido`). Assim o usuário cita só o nome do arquivo e o modelo o encontra com `listar_arquivos`.
+- Não há testes automatizados. A verificação foi feita chamando as tools pelo cliente MCP e testando os endpoints com `curl`.
+- O histórico da conversa fica só na memória do processo.
+- O chat é local (`127.0.0.1`), sem autenticação.
