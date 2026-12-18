@@ -29,7 +29,7 @@ Navegador ──NDJSON──▶ chat.py ──▶ Groq (gpt-oss-120b)
 | `chat.py` | Laço de tool-calling, streaming, upload e download |
 | `web/` | Interface do chat |
 
-O serviço de diagramação fica em `../automacao-diagramacao-rotulo` e não foi alterado.
+O serviço de diagramação é o repositório [Automacao-Diagramacao-Rotulos](https://github.com/lucasdbf/Automacao-Diagramacao-Rotulos), usado sem alterações.
 
 ## Decisões de projeto
 
@@ -41,6 +41,16 @@ O serviço de diagramação fica em `../automacao-diagramacao-rotulo` e não foi
 ## Rodar
 
 Requer Python 3.10+, uma chave da Groq e, para EPS, o Ghostscript (`gs`).
+
+**Importante:** o MCP depende do serviço [Automacao-Diagramacao-Rotulos](https://github.com/lucasdbf/Automacao-Diagramacao-Rotulos) e não funciona sem ele. Clone os dois repositórios **lado a lado**, com a pasta do serviço chamada `automacao-diagramacao-rotulo`, que é o nome que o MCP procura:
+
+```
+git clone https://github.com/lucasdbf/Automacao-Diagramacao-Rotulos.git automacao-diagramacao-rotulo
+git clone <url-deste-repositorio> mcp-rotulos
+cd mcp-rotulos
+```
+
+Depois:
 
 ```
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
