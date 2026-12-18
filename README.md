@@ -10,7 +10,7 @@ cp .env.example .env        # preencha GROQ_API_KEY
 .venv/bin/python chat.py    # http://127.0.0.1:8100
 ```
 
-Coloque os rótulos (PDF/EPS) em `arquivos/` e peça, por exemplo: "diagrame o teste.pdf com gutter 2 mm". O PDF gerado sai na mesma pasta, com botão de download no chat. Para outras pastas, defina `ROOTS` no `.env`.
+Envie o rótulo (PDF/EPS) pelo clipe do chat (ele vai para a primeira pasta de `ROOTS`) ou coloque-o em `arquivos/`, e peça, por exemplo: "diagrame o teste.pdf com gutter 2 mm". O PDF gerado sai na mesma pasta, com botão de download no chat. Para outras pastas, defina `ROOTS` no `.env`.
 
 ## Como funciona
 

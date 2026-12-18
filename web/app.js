@@ -71,3 +71,17 @@ $("form").addEventListener("submit", (e) => {
 texto.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("form").requestSubmit(); }
 });
+
+$("anexar").addEventListener("click", () => $("arq").click());
+$("arq").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f || enviar.disabled) return;
+  enviar.disabled = true;
+  const fd = new FormData();
+  fd.append("arquivo", f);
+  const r = await fetch("/api/upload", { method: "POST", body: fd }).catch(() => null);
+  enviar.disabled = false;
+  if (r?.ok) perguntar(`Enviei o arquivo "${(await r.json()).nome}".`);
+  else mensagem("bot", `Não consegui enviar o arquivo: ${r ? (await r.json()).detail : "sem conexão"}`);
+});

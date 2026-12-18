@@ -2,13 +2,13 @@
 
 Uso: .venv/bin/python chat.py  ->  http://127.0.0.1:8100
 """
-import json, os
+import json, os, re
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 import uvicorn
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from openai import AsyncOpenAI
@@ -83,6 +83,27 @@ async def chat(p: Pergunta):
         yield linha(tipo="fim")
 
     return StreamingResponse(fluxo(), media_type="application/x-ndjson")
+
+
+LIMITE = 80 * 1024 * 1024  # bytes por upload
+
+
+@app.post("/api/upload")
+def upload(arquivo: UploadFile = File(...)):
+    """Grava o rótulo no primeiro root; nome repetido ganha sufixo para não sobrescrever."""
+    p = Path(arquivo.filename or "")
+    if p.suffix.lower() not in (".pdf", ".eps"):
+        raise HTTPException(400, "Envie o rótulo em PDF ou EPS.")
+    dados = arquivo.file.read(LIMITE + 1)
+    if len(dados) > LIMITE:
+        raise HTTPException(413, "Arquivo maior que 80 MB.")
+    base = re.sub(r"[^\w.-]+", "_", p.stem) or "rotulo"
+    destino, n = mcp.roots[0] / f"{base}{p.suffix.lower()}", 1
+    while destino.exists():
+        n += 1
+        destino = mcp.roots[0] / f"{base}_{n}{p.suffix.lower()}"
+    destino.write_bytes(dados)
+    return {"nome": destino.name}
 
 
 @app.get("/api/arquivos/{nome}")
