@@ -42,6 +42,8 @@ O serviço de diagramação é o repositório [Automacao-Diagramacao-Rotulos](ht
 
 Requer Python 3.10+, uma chave da Groq e, para EPS, o Ghostscript (`gs`).
 
+**Sobre a chave de API:** o projeto usa a chave da [Groq](https://console.groq.com/keys), não a da Claude, por motivo de custo: a Groq oferece uma chave gratuita, enquanto a API da Claude é paga. O servidor MCP não depende do modelo, então a troca de provedor só mexeria no `chat.py`.
+
 **Importante:** o MCP depende do serviço [Automacao-Diagramacao-Rotulos](https://github.com/lucasdbf/Automacao-Diagramacao-Rotulos) e não funciona sem ele. Clone os dois repositórios **lado a lado**, com a pasta do serviço chamada `automacao-diagramacao-rotulo`, que é o nome que o MCP procura:
 
 ```
