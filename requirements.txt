@@ -1,0 +1,4 @@
+-r ../automacao-diagramacao-rotulo/requirements.txt
+mcp[cli]<2
+openai
+python-dotenv
