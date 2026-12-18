@@ -3,3 +3,9 @@ __pycache__/
 .env
 arquivos/*
 !arquivos/.gitkeep
+*.pyc
+*.tmp.pdf
+.claude/
+.idea/
+.vscode/
+.DS_Store
