@@ -2,7 +2,7 @@
 
 Um chat em que a pessoa pede, em português, "diagrame o rótulo X com 2 mm entre as unidades" e recebe o PDF pronto para a gráfica, com contorno de corte. Quem faz o trabalho é uma IA (Groq, `openai/gpt-oss-120b`) que usa um **servidor MCP** para chamar um serviço de imposição de rótulos que já existia.
 
-Projeto pessoal para estudar e demonstrar o **Model Context Protocol** em um caso real, não em um exemplo de tutorial.
+Projeto pessoal para estudar e demonstrar o **Model Context Protocol** em um caso real, não em um exemplo de tutorial. O conhecimento de MCP aplicado aqui (Roots, transportes, notificações e o restante dos tópicos avançados) veio do curso **MCP Advanced Topics**, da [Claude Academy](https://academy.claude.com).
 
 ## O que o projeto mostra
 
